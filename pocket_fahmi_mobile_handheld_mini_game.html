@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Pocket Fahmi 💕 For Farah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink: #ffe4ec;
+      --shell-pink: #ffb3c6;
+      --shell-dark: #fb6f92;
+      --cream: #fff9f5;
+      --ink: #3d2331;
+      --accent-red: #e63946;
+      --accent-gold: #ffb703;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #2b1924;
+      font-family: 'VT323', monospace;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', cursive;
+    }
+
+    .retro-text {
+      font-family: 'VT323', monospace;
+    }
+
+    canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Mobile-First Phone Shell (430px max-width, full 100dvh with iOS safe-area insets) */
+    .phone-frame {
+      background: linear-gradient(180deg, #ffc2d1 0%, #ffb3c6 100%);
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 450px) {
+      .phone-frame {
+        height: min(94dvh, 840px);
+        border: 4px solid #3d2331;
+        border-radius: 32px;
+        box-shadow:
+          inset -4px -4px 0px #fb6f92,
+          inset 4px 4px 0px #ffe5ec,
+          0 16px 36px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    /* Dark Screen Bezel */
+    .screen-bezel {
+      background: #4a3041;
+      border: 3px solid #3d2331;
+      border-radius: 16px 16px 26px 16px;
+      padding: 8px 8px 10px 8px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45);
+      min-height: 0;
+    }
+
+    /* Inner LCD Display */
+    .lcd-screen {
+      background: #fff8f3;
+      border: 3px solid #2b1924;
+      border-radius: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      min-height: 0;
+      background-image:
+        linear-gradient(rgba(255, 182, 193, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 182, 193, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Pixel Cards & Touch-Friendly Buttons */
+    .pixel-box {
+      background: #fffdfb;
+      border: 3px solid #3d2331;
+      box-shadow: 3px 3px 0px #3d2331;
+      border-radius: 8px;
+    }
+
+    .pixel-btn {
+      background: #ff8fab;
+      color: #fff;
+      border: 3px solid #3d2331;
+      box-shadow: 0 3px 0 #3d2331;
+      border-radius: 8px;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.15s;
+      cursor: pointer;
+      text-shadow: 1px 1px 0 #3d2331;
+      min-height: 44px;
+    }
+
+    .pixel-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3d2331;
+    }
+
+    .pixel-btn-cream {
+      background: #fff0f5;
+      color: #3d2331;
+      border: 3px solid #3d2331;
+      box-shadow: 0 3px 0 #3d2331;
+      border-radius: 8px;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn-cream:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3d2331;
+    }
+
+    /* Floating Hearts Animation */
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.85; }
+      100% { transform: translateY(-130px) scale(1.15); opacity: 0; }
+    }
+
+    .floating-heart {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUp 2.6s ease-in forwards;
+      z-index: 40;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.65) translateY(10px); opacity: 0; }
+      70% { transform: scale(1.04) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .pop-in {
+      animation: popBounce 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shakeFast {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    .shake-panic {
+      animation: shakeFast 0.12s infinite;
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #ffe5ec;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #fb6f92;
+      border-radius: 3px;
+    }
+
+    /* LED Power Indicator */
+    @keyframes pulseLed {
+      0%, 100% { opacity: 1; box-shadow: 0 0 7px #ff4d6d; }
+      50% { opacity: 0.55; box-shadow: 0 0 2px #ff4d6d; }
+    }
+    .led-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff4d6d;
+      border: 2px solid #2b1924;
+      animation: pulseLed 2s infinite;
+    }
+
+    input[type="text"] {
+      user-select: text;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom on input focus */
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile-First Phone Console Container -->
+  <div class="phone-frame" id="consoleShell">
+    <!-- Top Hardware Strip -->
+    <div class="flex items-center justify-between px-1.5 pb-1.5">
+      <div class="flex items-center gap-1.5">
+        <div class="led-dot"></div>
+        <span class="pixel-font text-[8px] tracking-wider text-[#3d2331]">POCKET FAHMI</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="retro-text text-base font-bold text-[#7a3b52]">FOR FARAH 💕</span>
+        <button id="soundToggleBtn" onclick="toggleSound()" class="pixel-btn-cream px-2 py-0.5 text-xs font-bold" title="Toggle Sound">
+          🔊 ON
+        </button>
+      </div>
+    </div>
+
+    <!-- Dark Screen Bezel -->
+    <div class="screen-bezel">
+      <!-- Inner LCD Screen -->
+      <div class="lcd-screen" id="lcdScreen">
+
+        <!-- Compact Mobile Top Bar (Switch Modes Anytime + Affinity Meter) -->
+        <div class="bg-[#ffd6e0] border-b-2 border-[#3d2331] px-2 py-1.5 z-30 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span id="screenTitle" class="pixel-font text-[8px] text-[#3d2331] truncate">✨ MISS YOU EDITION ✨</span>
+            <div class="flex items-center gap-1 bg-white/80 border border-[#3d2331] rounded-full px-2 py-0.2">
+              <span class="text-xs">💖</span>
+              <span id="lovePointsDisplay" class="pixel-font text-[8px] text-[#d90429]">100%</span>
+            </div>
+          </div>
+
+          <!-- Instant Mode Switcher Pills -->
+          <div class="grid grid-cols-4 gap-1">
+            <button id="nav-menu" onclick="goHome()" class="pixel-btn-cream py-1 pixel-font text-[7px] text-center bg-[#ff8fab] text-white">
+              🏠 HOME
+            </button>
+            <button id="nav-date" onclick="startMode('date')" class="pixel-btn-cream py-1 pixel-font text-[7px] text-center">
+              💕 DATE
+            </button>
+            <button id="nav-bike" onclick="startMode('bike')" class="pixel-btn-cream py-1 pixel-font text-[7px] text-center">
+              🏍️ RIDE
+            </button>
+            <button id="nav-chat" onclick="startMode('chat')" class="pixel-btn-cream py-1 pixel-font text-[7px] text-center">
+              💬 CHAT
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 0: MAIN MENU ==================== -->
+        <div id="menuView" class="flex-1 flex flex-col items-center justify-between p-3 overflow-y-auto custom-scroll">
+          <div class="text-center">
+            <div class="inline-block bg-[#ffccd5] border-2 border-[#3d2331] px-2.5 py-0.5 rounded-full text-xs font-bold mb-1">
+              💌 OPEN WHENEVER YOU MISS ME
+            </div>
+            <h1 class="pixel-font text-base text-[#d90429] leading-snug drop-shadow-[1px_1px_0_#3d2331]">
+              POCKET FAHMI
+            </h1>
+            <p class="retro-text text-lg text-[#593244] leading-none">
+              Made specially for Farah ❤️
+            </p>
+          </div>
+
+          <!-- Center Pixel Character Showcase -->
+          <div class="relative my-1 flex flex-col items-center">
+            <div class="pixel-box p-2 bg-gradient-to-b from-[#fff0f5] to-[#ffe5ec] relative">
+              <canvas id="menuSpriteCanvas" width="128" height="128" class="w-28 h-28 block"></canvas>
+              <button onclick="pokeMenuFahmi()" class="absolute -bottom-2 -right-2 bg-[#ffb703] border-2 border-[#3d2331] rounded-full px-2.5 py-1 pixel-font text-[8px] shadow active:scale-95">
+                BOOP! 👆
+              </button>
+            </div>
+            <div id="menuSpeechBubble" class="mt-2.5 bg-white border-2 border-[#3d2331] rounded-xl px-3 py-1.5 text-center shadow-sm max-w-[300px]">
+              <p class="retro-text text-lg leading-tight text-[#3d2331]">
+                "Hi sayang! Missing me already? Pick what you wanna do together!"
+              </p>
+            </div>
+          </div>
+
+          <!-- 3 Touch-Friendly Game Mode Cards -->
+          <div class="w-full space-y-2">
+            <button onclick="startMode('date')" class="w-full pixel-btn p-2.5 flex items-center justify-between text-left">
+              <div>
+                <div class="pixel-font text-[9px]">1. DATE CHAPTERS 💕</div>
+                <div class="retro-text text-base text-[#fff0f5] leading-tight mt-0.5">Branching story choices & cute reactions</div>
+              </div>
+              <span class="text-2xl">🍮</span>
+            </button>
+
+            <button onclick="startMode('bike')" class="w-full pixel-btn p-2.5 flex items-center justify-between text-left" style="background:#ef476f;">
+              <div>
+                <div class="pixel-font text-[9px]">2. RED CAFE RACER 🏍️</div>
+                <div class="retro-text text-base text-[#fff0f5] leading-tight mt-0.5">Ride together! Dodge obstacles & watch my face</div>
+              </div>
+              <span class="text-2xl">💨</span>
+            </button>
+
+            <button onclick="startMode('chat')" class="w-full pixel-btn p-2.5 flex items-center justify-between text-left" style="background:#f77f00;">
+              <div>
+                <div class="pixel-font text-[9px]">3. POCKET CHAT 💬</div>
+                <div class="retro-text text-base text-[#fff0f5] leading-tight mt-0.5">Text me anytime with live face pop-ups</div>
+              </div>
+              <span class="text-2xl">📱</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 1: DATE CHAPTERS ==================== -->
+        <div id="dateView" class="hidden flex-1 flex flex-col p-2.5 overflow-y-auto custom-scroll justify-between">
+          <!-- Chapter Header -->
+          <div class="flex items-center justify-between bg-[#ffe5ec] border-2 border-[#3d2331] rounded-lg px-2.5 py-1">
+            <span id="chapterBadge" class="pixel-font text-[8px] text-[#d90429]">CHAPTER 1 / 3</span>
+            <span id="dateMoodTag" class="retro-text text-base font-bold text-[#593244]">Mood: Happy 😊</span>
+          </div>
+
+          <!-- Scene & Animated Portrait Stage -->
+          <div id="dateStage" class="my-1.5 pixel-box p-2.5 flex flex-col items-center justify-center relative overflow-hidden bg-gradient-to-b from-[#ffccd5] via-[#ffe5ec] to-[#fff8f3]">
+            <div id="dateSceneIcon" class="absolute top-2 right-2 text-2xl opacity-85">🍮</div>
+            <div id="dateSceneLabel" class="absolute top-2 left-2 bg-white/90 border border-[#3d2331] rounded px-1.5 py-0.5 retro-text text-sm font-bold">
+              Sunset Dessert Cafe
+            </div>
+
+            <canvas id="dateSpriteCanvas" width="128" height="128" class="w-28 h-28 mt-3"></canvas>
+
+            <!-- Reaction Pop Badge -->
+            <div id="dateReactionTag" class="mt-1 bg-[#ffb703] border-2 border-[#3d2331] rounded-full px-2.5 py-0.5 pixel-font text-[7px] text-[#3d2331]">
+              ✨ SO HAPPY TO SEE YOU ✨
+            </div>
+          </div>
+
+          <!-- Dialogue Box -->
+          <div class="pixel-box p-2.5 bg-white mb-2">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="pixel-font text-[8px] text-[#d90429]">FAHMI:</span>
+            </div>
+            <p id="dateDialogueText" class="retro-text text-lg leading-snug text-[#3d2331] min-h-[48px]">
+              "Hey Farah! I saved the coziest corner table for us. What should we order first?"
+            </p>
+          </div>
+
+          <!-- Branching Choices Container -->
+          <div id="dateChoicesContainer" class="space-y-1.5">
+            <!-- Dynamically populated touch buttons -->
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 2: RED CAFE RACER RIDE ==================== -->
+        <div id="bikeView" class="hidden flex-1 flex flex-col relative overflow-hidden min-h-0">
+          <!-- Top HUD with Live Expression Reaction Box -->
+          <div class="flex items-center justify-between bg-[#2b1924] text-white px-2.5 py-1.5 border-b-2 border-[#3d2331] z-20">
+            <!-- Live Expression Portrait Card -->
+            <div class="flex items-center gap-2">
+              <div id="bikePortraitFrame" class="w-12 h-12 bg-[#ffe5ec] border-2 border-[#ffb703] rounded-lg overflow-hidden flex-shrink-0 relative">
+                <canvas id="bikeFaceCanvas" width="128" height="128" class="w-full h-full"></canvas>
+              </div>
+              <div>
+                <div id="bikeReactionTitle" class="pixel-font text-[8px] text-[#ffb703]">CRUISING 😎</div>
+                <div id="bikeReactionSub" class="retro-text text-base text-[#ffd6e0] leading-tight max-w-[135px] truncate">
+                  "Hold tight sayang!"
+                </div>
+              </div>
+            </div>
+
+            <!-- Score & Hearts -->
+            <div class="text-right">
+              <div class="pixel-font text-[8px] text-[#ff8fab]">SCORE: <span id="bikeScore">0</span></div>
+              <div class="retro-text text-sm text-[#ffd6e0] leading-none">BEST: <span id="bikeBest">0</span></div>
+              <div id="bikeLives" class="text-sm tracking-tighter leading-tight">❤️❤️❤️</div>
+            </div>
+          </div>
+
+          <!-- Interactive Game Canvas Container -->
+          <div id="bikeCanvasWrapper" class="flex-1 relative w-full h-full bg-[#4a4e69] overflow-hidden touch-none min-h-0">
+            <canvas id="bikeGameCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Comic Near-Miss / Danger Floating Banner -->
+            <div id="bikeComicAlert" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 bg-[#ffb703] border-2 border-[#3d2331] px-2.5 py-1 rounded-full pixel-font text-[8px] text-[#3d2331] shadow-md whitespace-nowrap z-20">
+              ⚠️ WHOA! CLOSE ONE!
+            </div>
+
+            <!-- Start / Game Over Overlay -->
+            <div id="bikeOverlay" class="absolute inset-0 bg-[#2b1924]/80 flex flex-col items-center justify-center p-3 text-center z-30">
+              <div class="pixel-box p-3.5 max-w-[290px] w-full bg-[#fff8f3]">
+                <div id="bikeOverlayTitle" class="pixel-font text-[10px] text-[#d90429] mb-1.5">
+                  RED CAFE RACER 🏍️
+                </div>
+                <p id="bikeOverlayDesc" class="retro-text text-lg leading-tight text-[#3d2331] mb-2.5">
+                  Steer our red cafe racer together! Dodge cones, potholes, cats & cars—grab hearts & pudding!
+                </p>
+                <div class="bg-[#ffe5ec] border border-[#3d2331] rounded p-1.5 mb-2.5 retro-text text-base leading-tight">
+                  📱 <b>Drag on Road</b> or use <b>Thumb Buttons</b><br/>
+                  ⚡ <b>Near-Miss</b> = +50 Bonus & Panicked Face!
+                </div>
+                <button onclick="launchBikeGame()" class="w-full pixel-btn py-2.5 pixel-font text-[9px]">
+                  START RIDE ❤️
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Large Touch Steering Pad at Bottom for Easy Thumb Play -->
+          <div class="grid grid-cols-2 gap-2 bg-[#ffd6e0] border-t-2 border-[#3d2331] p-2 z-20">
+            <button id="steerLeftBtn" class="pixel-btn-cream py-2.5 pixel-font text-[10px] active:bg-[#ff8fab] active:text-white">
+              ◀ LEFT
+            </button>
+            <button id="steerRightBtn" class="pixel-btn-cream py-2.5 pixel-font text-[10px] active:bg-[#ff8fab] active:text-white">
+              RIGHT ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 3: POCKET CHAT ==================== -->
+        <div id="chatView" class="hidden flex-1 flex flex-col overflow-hidden relative min-h-0">
+          <!-- Contact Header -->
+          <div class="bg-[#ffe5ec] border-b-2 border-[#3d2331] px-2.5 py-1.5 flex items-center justify-between z-20">
+            <div class="flex items-center gap-2">
+              <div class="w-10 h-10 rounded-full bg-white border-2 border-[#3d2331] overflow-hidden flex-shrink-0">
+                <canvas id="chatHeaderCanvas" width="128" height="128" class="w-full h-full"></canvas>
+              </div>
+              <div>
+                <div class="flex items-center gap-1">
+                  <span class="pixel-font text-[8px] text-[#3d2331]">Fahmi 💖</span>
+                  <span class="inline-block w-2 h-2 rounded-full bg-green-500"></span>
+                </div>
+                <div id="chatTypingStatus" class="retro-text text-sm text-[#7a3b52] leading-none">
+                  Online • Always here for Farah
+                </div>
+              </div>
+            </div>
+            <button onclick="sendStickerHeart()" class="pixel-btn px-2.5 py-1 retro-text text-base font-bold min-h-[36px]">
+              Send 💕
+            </button>
+          </div>
+
+          <!-- Floating Animated Expression Pop-Up Card (Appears whenever Fahmi replies!) -->
+          <div id="chatFacePopup" class="hidden mx-2 mt-1.5 pixel-box p-2 bg-gradient-to-r from-[#fff0f5] to-[#ffe5ec] flex items-center gap-2.5 pop-in z-20">
+            <div class="w-14 h-14 bg-white border-2 border-[#3d2331] rounded-lg overflow-hidden flex-shrink-0">
+              <canvas id="chatPopupCanvas" width="128" height="128" class="w-full h-full"></canvas>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <span id="chatPopupMoodBadge" class="bg-[#ff8fab] text-white border border-[#3d2331] rounded px-1.5 py-0.2 pixel-font text-[7px]">
+                  BLUSHING 🥰
+                </span>
+                <button onclick="hideChatPopup()" class="text-xs font-bold text-[#7a3b52] px-1.5 py-0.5">✕</button>
+              </div>
+              <p id="chatPopupActionText" class="retro-text text-base text-[#3d2331] leading-tight mt-0.5">
+                *Fahmi smiles softly looking at his phone*
+              </p>
+            </div>
+          </div>
+
+          <!-- Chat Messages Feed -->
+          <div id="chatMessages" class="flex-1 p-2.5 overflow-y-auto custom-scroll space-y-2 min-h-0">
+            <!-- Messages dynamically inserted -->
+          </div>
+
+          <!-- Quick Topic Prompts -->
+          <div class="bg-[#fff0f5] border-t border-[#ffb3c6] px-2 py-1.5 flex gap-1.5 overflow-x-auto custom-scroll">
+            <button onclick="sendQuickChat('I miss you so much 🥺')" class="flex-shrink-0 bg-white border border-[#3d2331] rounded-full px-2.5 py-1 retro-text text-base active:bg-[#ffe5ec]">
+              🥺 I miss you
+            </button>
+            <button onclick="sendQuickChat('I am tired today 😴')" class="flex-shrink-0 bg-white border border-[#3d2331] rounded-full px-2.5 py-1 retro-text text-base active:bg-[#ffe5ec]">
+              😴 I'm tired
+            </button>
+            <button onclick="sendQuickChat('Craving sweet dessert 🍮')" class="flex-shrink-0 bg-white border border-[#3d2331] rounded-full px-2.5 py-1 retro-text text-base active:bg-[#ffe5ec]">
+              🍮 Craving dessert
+            </button>
+            <button onclick="sendQuickChat('Take me on a bike ride! 🏍️')" class="flex-shrink-0 bg-white border border-[#3d2331] rounded-full px-2.5 py-1 retro-text text-base active:bg-[#ffe5ec]">
+              🏍️ Bike ride?
+            </button>
+            <button onclick="sendQuickChat('Tell me something sweet 💕')" class="flex-shrink-0 bg-white border border-[#3d2331] rounded-full px-2.5 py-1 retro-text text-base active:bg-[#ffe5ec]">
+              💕 Say something sweet
+            </button>
+          </div>
+
+          <!-- Custom Message Input Bar -->
+          <form onsubmit="handleChatSubmit(event)" class="bg-[#ffd6e0] border-t-2 border-[#3d2331] p-1.5 flex gap-1.5">
+            <input
+              id="chatInput"
+              type="text"
+              placeholder="Type to Fahmi..."
+              autocomplete="off"
+              class="flex-1 bg-white border-2 border-[#3d2331] rounded-lg px-2.5 py-1.5 retro-text text-lg text-[#3d2331] focus:outline-none"
+            />
+            <button type="submit" class="pixel-btn px-3 py-1 pixel-font text-[8px] min-h-[40px]">
+              SEND
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Screen Bottom Brand Mark -->
+      <div class="flex items-center justify-between px-1.5 pt-1">
+        <span class="pixel-font text-[7px] text-[#ffb3c6] tracking-widest">POCKET-LOVE COLOR</span>
+        <span class="retro-text text-sm text-[#ffd6e0]">♥ FARAH EDITION</span>
+      </div>
+    </div>
+
+    <!-- Compact Mobile Hardware Controls Bar -->
+    <div class="flex items-center justify-between px-3 pt-2 pb-0.5">
+      <div class="flex items-center gap-1.5">
+        <button onclick="spawnFloatingHearts(5)" class="bg-[#7a3b52] border-2 border-[#3d2331] rounded-full px-3 py-1 pixel-font text-[7px] text-white active:scale-95">
+          ♥ SEND LOVE
+        </button>
+      </div>
+      <div class="flex gap-2 items-center">
+        <button onclick="triggerConsoleB()" class="w-8 h-8 rounded-full bg-[#d90429] border-2 border-[#3d2331] shadow-[0_2px_0_#3d2331] pixel-font text-[8px] text-white active:translate-y-0.5">
+          B
+        </button>
+        <button onclick="triggerConsoleA()" class="w-8 h-8 rounded-full bg-[#d90429] border-2 border-[#3d2331] shadow-[0_2px_0_#3d2331] pixel-font text-[8px] text-white active:translate-y-0.5">
+          A
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. RETRO CHIPTUNE SOUND ENGINE (Web Audio API - Self-contained)
+       ========================================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration = 0.08, type = 'square', vol = 0.06, slideTo = null) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Ignore restricted audio errors
+      }
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.06, 'square', 0.05, 680),
+      heart: () => {
+        playTone(587.33, 0.08, 'triangle', 0.08);
+        setTimeout(() => playTone(880, 0.14, 'triangle', 0.08), 70);
+      },
+      nearMiss: () => {
+        playTone(440, 0.07, 'square', 0.06, 880);
+        setTimeout(() => playTone(1046.5, 0.12, 'triangle', 0.07), 65);
+      },
+      panic: () => playTone(320, 0.12, 'sawtooth', 0.05, 190),
+      crash: () => playTone(160, 0.25, 'sawtooth', 0.08, 55)
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.textContent = soundEnabled ? '🔊 ON' : '🔇 OFF';
+      if (soundEnabled) sfx.heart();
+    }
+
+    /* ==========================================================================
+       2. PIXEL-ART CHARACTER SPRITE ENGINE (FAHMI'S CUSTOM SPRITE & EXPRESSIONS)
+       - Features: Middle-parted dark hair with curtain bangs, warm tan skin,
+         cute dark eyes, bright smile, black-and-white horizontal striped polo
+         shirt, and 6 distinct animated facial expressions!
+       ========================================================================== */
+    const EXPRESSIONS = {
+      HAPPY: 'happy',       // Bright cute smile
+      BLUSH: 'blush',       // Rosy pixel cheeks, sparkling eyes, floating hearts
+      WINK: 'wink',         // Playful wink & smirk
+      SHOCKED: 'shocked',   // Wide eyes, sweat drops, open 'O' mouth (bike danger!)
+      RELIEVED: 'relieved', // Big happy laugh / relieved grin
+      POUTY: 'pouty'        // Sleepy / missing you / soft puppy eyes
+    };
+
+    function drawFahmiPortrait(canvas, expression = EXPRESSIONS.HAPPY, frame = 0) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const P = W / 32;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const px = (x, y, w, h, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x * P), Math.round(y * P), Math.round(w * P), Math.round(h * P));
+      };
+
+      const C = {
+        outline: '#23141d',
+        hairDark: '#16141c',
+        hairMid: '#262330',
+        hairShine: '#433e54',
+        skin: '#e09f73',
+        skinLight: '#eeb58d',
+        skinShadow: '#c48156',
+        blush: '#ff6b8b',
+        white: '#ffffff',
+        eyeDark: '#1c1117',
+        poloBlack: '#1f2029',
+        poloStripe: '#f4f4f8',
+        mouthRed: '#d94e67',
+        sweat: '#72efdd',
+        heart: '#ff4d6d'
+      };
+
+      const bobY = (frame % 2 === 1) ? 1 : 0;
+
+      // --- 1. SHOULDERS & BLACK-AND-WHITE STRIPED POLO SHIRT ---
+      px(6, 24 + bobY, 20, 8, C.outline);
+      px(7, 25 + bobY, 18, 7, C.poloBlack);
+
+      // Horizontal white stripes across polo shirt
+      px(7, 26 + bobY, 18, 1, C.poloStripe);
+      px(7, 29 + bobY, 18, 1, C.poloStripe);
+
+      // Polo Collar
+      px(11, 23 + bobY, 10, 3, C.poloBlack);
+      px(12, 24 + bobY, 3, 2, C.poloStripe);
+      px(17, 24 + bobY, 3, 2, C.poloStripe);
+
+      // Neck
+      px(13, 21 + bobY, 6, 4, C.skinShadow);
+      px(14, 21 + bobY, 4, 3, C.skin);
+
+      // --- 2. BACK HAIR & EARS ---
+      px(7, 6 + bobY, 18, 14, C.hairDark);
+      px(7, 14 + bobY, 2, 4, C.skinShadow);
+      px(23, 14 + bobY, 2, 4, C.skinShadow);
+
+      // --- 3. FACE SHAPE (Warm Tan Skin) ---
+      px(9, 8 + bobY, 14, 13, C.skin);
+      px(10, 21 + bobY, 12, 2, C.skin);
+      px(12, 23 + bobY, 8, 1, C.skinShadow);
+      px(12, 9 + bobY, 8, 2, C.skinLight);
+
+      // --- 4. MIDDLE-PARTED DARK HAIR WITH CURTAIN BANGS ---
+      px(8, 4 + bobY, 16, 4, C.hairDark);
+      px(10, 3 + bobY, 12, 2, C.hairDark);
+      px(10, 5 + bobY, 4, 1, C.hairShine);
+      px(18, 5 + bobY, 4, 1, C.hairShine);
+
+      // Middle Part Gap
+      px(15, 5 + bobY, 2, 4, C.skin);
+      px(15, 4 + bobY, 2, 1, C.hairMid);
+
+      // Left Curtain Bang
+      px(8, 6 + bobY, 7, 4, C.hairDark);
+      px(7, 8 + bobY, 4, 6, C.hairDark);
+      px(9, 9 + bobY, 3, 2, C.hairDark);
+
+      // Right Curtain Bang
+      px(17, 6 + bobY, 7, 4, C.hairDark);
+      px(21, 8 + bobY, 4, 6, C.hairDark);
+      px(20, 9 + bobY, 3, 2, C.hairDark);
+
+      // --- 5. EYEBROWS ---
+      if (expression === EXPRESSIONS.SHOCKED) {
+        px(10, 11 + bobY, 4, 1, C.hairDark);
+        px(18, 11 + bobY, 4, 1, C.hairDark);
+      } else if (expression === EXPRESSIONS.POUTY) {
+        px(10, 13 + bobY, 3, 1, C.hairDark);
+        px(13, 12 + bobY, 1, 1, C.hairDark);
+        px(19, 13 + bobY, 3, 1, C.hairDark);
+        px(18, 12 + bobY, 1, 1, C.hairDark);
+      } else {
+        px(10, 12 + bobY, 4, 1, C.hairDark);
+        px(18, 12 + bobY, 4, 1, C.hairDark);
+      }
+
+      // --- 6. EYES ---
+      if (expression === EXPRESSIONS.HAPPY || expression === EXPRESSIONS.BLUSH) {
+        px(11, 14 + bobY, 3, 3, C.eyeDark);
+        px(18, 14 + bobY, 3, 3, C.eyeDark);
+        px(11, 14 + bobY, 1, 1, C.white);
+        px(18, 14 + bobY, 1, 1, C.white);
+      } else if (expression === EXPRESSIONS.WINK) {
+        px(11, 14 + bobY, 3, 3, C.eyeDark);
+        px(11, 14 + bobY, 1, 1, C.white);
+        px(18, 15 + bobY, 3, 1, C.eyeDark);
+        px(18, 14 + bobY, 1, 1, C.eyeDark);
+      } else if (expression === EXPRESSIONS.SHOCKED) {
+        px(10, 13 + bobY, 4, 4, C.white);
+        px(18, 13 + bobY, 4, 4, C.white);
+        px(11, 14 + bobY, 2, 2, C.eyeDark);
+        px(19, 14 + bobY, 2, 2, C.eyeDark);
+      } else if (expression === EXPRESSIONS.RELIEVED) {
+        px(11, 14 + bobY, 3, 1, C.eyeDark);
+        px(10, 15 + bobY, 1, 1, C.eyeDark);
+        px(14, 15 + bobY, 1, 1, C.eyeDark);
+
+        px(18, 14 + bobY, 3, 1, C.eyeDark);
+        px(17, 15 + bobY, 1, 1, C.eyeDark);
+        px(21, 15 + bobY, 1, 1, C.eyeDark);
+      } else if (expression === EXPRESSIONS.POUTY) {
+        px(11, 14 + bobY, 3, 3, C.eyeDark);
+        px(18, 14 + bobY, 3, 3, C.eyeDark);
+        px(11, 14 + bobY, 1, 1, C.white);
+        px(13, 16 + bobY, 1, 1, C.white);
+        px(18, 14 + bobY, 1, 1, C.white);
+        px(20, 16 + bobY, 1, 1, C.white);
+      }
+
+      // --- 7. NOSE & CHEEKS ---
+      px(15, 16 + bobY, 2, 1, C.skinShadow);
+
+      if (expression === EXPRESSIONS.BLUSH || expression === EXPRESSIONS.HAPPY || expression === EXPRESSIONS.RELIEVED) {
+        px(9, 17 + bobY, 3, 1, C.blush);
+        px(20, 17 + bobY, 3, 1, C.blush);
+      }
+
+      // --- 8. MOUTH ---
+      if (expression === EXPRESSIONS.HAPPY || expression === EXPRESSIONS.BLUSH) {
+        px(13, 19 + bobY, 6, 2, C.white);
+        px(12, 18 + bobY, 1, 1, C.outline);
+        px(19, 18 + bobY, 1, 1, C.outline);
+        px(13, 21 + bobY, 6, 1, C.skinShadow);
+      } else if (expression === EXPRESSIONS.WINK) {
+        px(13, 19 + bobY, 5, 1, C.outline);
+        px(18, 18 + bobY, 2, 1, C.outline);
+      } else if (expression === EXPRESSIONS.SHOCKED) {
+        px(14, 18 + bobY, 4, 3, C.mouthRed);
+        px(15, 18 + bobY, 2, 1, C.outline);
+      } else if (expression === EXPRESSIONS.RELIEVED) {
+        px(12, 18 + bobY, 8, 3, C.mouthRed);
+        px(13, 18 + bobY, 6, 1, C.white);
+      } else if (expression === EXPRESSIONS.POUTY) {
+        px(14, 19 + bobY, 4, 1, C.outline);
+        px(15, 20 + bobY, 2, 1, C.skinShadow);
+      }
+
+      // --- 9. EXPRESSION FX (Sweat drops / Floating Pixel Hearts) ---
+      if (expression === EXPRESSIONS.SHOCKED) {
+        const dropOffset = (frame % 2);
+        px(24, 10 + dropOffset, 2, 3, C.sweat);
+        px(5, 12 + dropOffset, 2, 2, C.sweat);
+      } else if (expression === EXPRESSIONS.BLUSH) {
+        const floatOff = (frame % 2);
+        px(4, 7 - floatOff, 1, 1, C.heart);
+        px(6, 7 - floatOff, 1, 1, C.heart);
+        px(4, 8 - floatOff, 3, 1, C.heart);
+        px(5, 9 - floatOff, 1, 1, C.heart);
+
+        px(26, 6 + floatOff, 1, 1, C.heart);
+        px(28, 6 + floatOff, 1, 1, C.heart);
+        px(26, 7 + floatOff, 3, 1, C.heart);
+        px(27, 8 + floatOff, 1, 1, C.heart);
+      }
+    }
+
+    /* ==========================================================================
+       3. GLOBAL STATE & MOBILE TOP BAR NAVIGATION
+       ========================================================================== */
+    let currentMode = 'menu';
+    let menuExpression = EXPRESSIONS.HAPPY;
+    let dateExpression = EXPRESSIONS.HAPPY;
+    let chatExpression = EXPRESSIONS.HAPPY;
+    let animFrame = 0;
+    let loveMeter = 100;
+
+    setInterval(() => {
+      animFrame = (animFrame + 1) % 4;
+      drawFahmiPortrait(document.getElementById('menuSpriteCanvas'), menuExpression, animFrame);
+      drawFahmiPortrait(document.getElementById('dateSpriteCanvas'), dateExpression, animFrame);
+      drawFahmiPortrait(document.getElementById('chatHeaderCanvas'), chatExpression, animFrame);
+      drawFahmiPortrait(document.getElementById('chatPopupCanvas'), chatExpression, animFrame);
+      if (currentMode === 'bike') {
+        drawFahmiPortrait(document.getElementById('bikeFaceCanvas'), bikeState.expression, animFrame);
+      }
+    }, 420);
+
+    function addLove(amount) {
+      loveMeter = Math.min(999, loveMeter + amount);
+      document.getElementById('lovePointsDisplay').textContent = loveMeter + '%';
+    }
+
+    function spawnFloatingHearts(count = 4) {
+      const lcd = document.getElementById('lcdScreen');
+      const icons = ['❤️', '💕', '💖', '✨'];
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'floating-heart text-lg';
+          el.textContent = icons[Math.floor(Math.random() * icons.length)];
+          el.style.left = (20 + Math.random() * 60) + '%';
+          el.style.bottom = (22 + Math.random() * 28) + '%';
+          lcd.appendChild(el);
+          setTimeout(() => el.remove(), 2600);
+        }, i * 130);
+      }
+    }
+
+    function updateTopNavHighlight(activeKey) {
+      ['menu', 'date', 'bike', 'chat'].forEach((key) => {
+        const btn = document.getElementById('nav-' + key);
+        if (!btn) return;
+        if (key === activeKey) {
+          btn.style.background = '#ff8fab';
+          btn.style.color = '#ffffff';
+        } else {
+          btn.style.background = '#fff0f5';
+          btn.style.color = '#3d2331';
+        }
+      });
+    }
+
+    function startMode(mode) {
+      sfx.click();
+      currentMode = mode;
+      updateTopNavHighlight(mode);
+
+      document.getElementById('menuView').classList.add('hidden');
+      document.getElementById('dateView').classList.add('hidden');
+      document.getElementById('bikeView').classList.add('hidden');
+      document.getElementById('chatView').classList.add('hidden');
+
+      stopBikeLoop();
+
+      if (mode === 'date') {
+        document.getElementById('screenTitle').textContent = 'DATE CHAPTERS 💕';
+        document.getElementById('dateView').classList.remove('hidden');
+        initDateMode();
+      } else if (mode === 'bike') {
+        document.getElementById('screenTitle').textContent = 'RED CAFE RACER 🏍️';
+        document.getElementById('bikeView').classList.remove('hidden');
+        initBikeMode();
+      } else if (mode === 'chat') {
+        document.getElementById('screenTitle').textContent = 'POCKET CHAT 💬';
+        document.getElementById('chatView').classList.remove('hidden');
+        initChatMode();
+      }
+    }
+
+    function goHome() {
+      sfx.click();
+      stopBikeLoop();
+      currentMode = 'menu';
+      updateTopNavHighlight('menu');
+      document.getElementById('menuView').classList.remove('hidden');
+      document.getElementById('dateView').classList.add('hidden');
+      document.getElementById('bikeView').classList.add('hidden');
+      document.getElementById('chatView').classList.add('hidden');
+      document.getElementById('screenTitle').textContent = '✨ MISS YOU EDITION ✨';
+      menuExpression = EXPRESSIONS.HAPPY;
+      drawFahmiPortrait(document.getElementById('menuSpriteCanvas'), menuExpression, animFrame);
+    }
+
+    const menuQuotes = [
+      { expr: EXPRESSIONS.BLUSH, text: '"Hehe stop poking my cheek Farah, I\'m blushing!"' },
+      { expr: EXPRESSIONS.WINK, text: '"You look super cute today by the way 😉"' },
+      { expr: EXPRESSIONS.POUTY, text: '"Come play a mode with me, I missed hanging out with you!"' },
+      { expr: EXPRESSIONS.RELIEVED, text: '"Whenever you miss me, just open this pocket version of me!"' },
+      { expr: EXPRESSIONS.HAPPY, text: '"Ready for caramel pudding or a red cafe racer ride?"' }
+    ];
+    let menuQuoteIdx = 0;
+
+    function pokeMenuFahmi() {
+      sfx.heart();
+      addLove(5);
+      spawnFloatingHearts(3);
+      const q = menuQuotes[menuQuoteIdx % menuQuotes.length];
+      menuQuoteIdx++;
+      menuExpression = q.expr;
+      document.getElementById('menuSpeechBubble').innerHTML =
+        `<p class="retro-text text-lg leading-tight text-[#3d2331]">${q.text}</p>`;
+      drawFahmiPortrait(document.getElementById('menuSpriteCanvas'), menuExpression, animFrame);
+    }
+
+    function triggerConsoleA() {
+      if (currentMode === 'menu') pokeMenuFahmi();
+      else if (currentMode === 'chat') sendStickerHeart();
+      else { sfx.heart(); spawnFloatingHearts(2); }
+    }
+
+    function triggerConsoleB() {
+      if (currentMode !== 'menu') goHome();
+      else sfx.click();
+    }
+
+    /* ==========================================================================
+       4. MODE 1: DATE CHAPTERS (Connected 3-Chapter Branching Visual Novel)
+       ========================================================================== */
+    const DATE_STORY = {
+      ch1_start: {
+        chapter: 'CHAPTER 1 / 3',
+        sceneLabel: 'Sunset Dessert Cafe',
+        sceneIcon: '🍮',
+        bgGradient: 'from-[#ffccd5] via-[#ffe5ec] to-[#fff8f3]',
+        expr: EXPRESSIONS.HAPPY,
+        moodTag: 'Mood: Excited 😊',
+        reactionBadge: '✨ SO HAPPY TO SEE YOU ✨',
+        text: '"Hey Farah! I saved the coziest corner table for us. I know you had a busy day—what dessert should we order first?"',
+        choices: [
+          {
+            label: '🍮 "Caramel pudding & crème brûlée!"',
+            next: 'ch1_pudding',
+            love: 15
+          },
+          {
+            label: '🥺 "I just wanted to look at you first"',
+            next: 'ch1_flirt',
+            love: 20
+          },
+          {
+            label: '😜 "Let\'s order one of everything!"',
+            next: 'ch1_greedy',
+            love: 15
+          }
+        ]
+      },
+      ch1_pudding: {
+        chapter: 'CHAPTER 1 / 3',
+        sceneLabel: 'Sweet Pudding & Crème Brûlée',
+        sceneIcon: '🥄',
+        bgGradient: 'from-[#ffe5ec] via-[#fff0f3] to-[#fff8f3]',
+        expr: EXPRESSIONS.RELIEVED,
+        moodTag: 'Mood: Overjoyed 😄',
+        reactionBadge: '🍮 BEST DESSERT DATE EVER!',
+        text: '"I KNEW IT! Caramel pudding and crème brûlée are literally our signature. Crack the caramelized sugar top first—I love seeing your eyes light up!"',
+        choices: [
+          {
+            label: '😋 "Say ahh! Try a spoonful too"',
+            next: 'ch2_start_sweet',
+            love: 20
+          },
+          {
+            label: '🏍️ "Let\'s hop on the red cafe racer next!"',
+            next: 'ch2_start_ride',
+            love: 15
+          }
+        ]
+      },
+      ch1_flirt: {
+        chapter: 'CHAPTER 1 / 3',
+        sceneLabel: 'Blushing at the Cafe',
+        sceneIcon: '💕',
+        bgGradient: 'from-[#ffb3c6] via-[#ffe5ec] to-[#fff8f3]',
+        expr: EXPRESSIONS.BLUSH,
+        moodTag: 'Mood: Super Shy 🥰',
+        reactionBadge: '💓 HEART RATE +200% 💓',
+        text: '"W-Whoa Farah, you can\'t just say things like that out of nowhere! My face is getting warm... okay fine, I was staring at you first."',
+        choices: [
+          {
+            label: '😉 "Hehe cute! Now let\'s share crème brûlée"',
+            next: 'ch2_start_sweet',
+            love: 20
+          },
+          {
+            label: '🏍️ "Hop on the cafe racer, let\'s cruise!"',
+            next: 'ch2_start_ride',
+            love: 20
+          }
+        ]
+      },
+      ch1_greedy: {
+        chapter: 'CHAPTER 1 / 3',
+        sceneLabel: 'Dessert Feast Activated',
+        sceneIcon: '🍰',
+        bgGradient: 'from-[#ffd6e0] via-[#ffe5ec] to-[#fff8f3]',
+        expr: EXPRESSIONS.WINK,
+        moodTag: 'Mood: Playful 😉',
+        reactionBadge: '😎 MY KIND OF GIRL!',
+        text: '"Haha deal! Caramel pudding, crème brûlée, iced lattes—my treat today, sayang. Whatever makes you smile is 100% worth it."',
+        choices: [
+          {
+            label: '🏍️ "Next stop: evening cafe racer cruise!"',
+            next: 'ch2_start_ride',
+            love: 15
+          },
+          {
+            label: '🥰 "You spoil me too much Fahmi"',
+            next: 'ch2_start_sweet',
+            love: 20
+          }
+        ]
+      },
+
+      // CHAPTER 2: Evening Red Cafe Racer Ride & Overlook
+      ch2_start_sweet: {
+        chapter: 'CHAPTER 2 / 3',
+        sceneLabel: 'Evening Cafe Racer Cruise',
+        sceneIcon: '🌙',
+        bgGradient: 'from-[#cdb4db] via-[#ffc8dd] to-[#fff8f3]',
+        expr: EXPRESSIONS.HAPPY,
+        moodTag: 'Mood: Peaceful ✨',
+        reactionBadge: '🌟 EVENING BREEZE & YOU',
+        text: '"After that sweet dessert, I took you for a sunset ride on the red cafe racer up to our quiet overlook spot. Look at the city lights beside you."',
+        choices: [
+          {
+            label: '🧣 "It\'s a little chilly up here..."',
+            next: 'ch2_jacket',
+            love: 20
+          },
+          {
+            label: '📸 "Let\'s take a cute memory pic!"',
+            next: 'ch2_selfie',
+            love: 15
+          }
+        ]
+      },
+      ch2_start_ride: {
+        chapter: 'CHAPTER 2 / 3',
+        sceneLabel: 'Evening Red Cafe Racer Ride',
+        sceneIcon: '🏍️',
+        bgGradient: 'from-[#cdb4db] via-[#ffc8dd] to-[#fff8f3]',
+        expr: EXPRESSIONS.WINK,
+        moodTag: 'Mood: Smooth Rider 😎',
+        reactionBadge: '🏍️ RED CAFE RACER VIBES',
+        text: '"Parked the red cafe racer right under the warm streetlights! Did you enjoy holding onto my jacket during the evening ride, Farah?"',
+        choices: [
+          {
+            label: '🥰 "Best rider ever, felt super safe"',
+            next: 'ch2_jacket',
+            love: 20
+          },
+          {
+            label: '😂 "Almost screamed on that corner!"',
+            next: 'ch2_selfie',
+            love: 15
+          }
+        ]
+      },
+      ch2_jacket: {
+        chapter: 'CHAPTER 2 / 3',
+        sceneLabel: 'Warm & Cozy Together',
+        sceneIcon: '🧥',
+        bgGradient: 'from-[#ffc8dd] via-[#ffafcc] to-[#fff8f3]',
+        expr: EXPRESSIONS.BLUSH,
+        moodTag: 'Mood: Soft & Caring 💕',
+        reactionBadge: '💖 ALWAYS GOT YOU COVERED',
+        text: '"Here, wrap up in my jacket. You look adorable when it\'s oversized on you. Come closer so the evening wind doesn\'t hit you."',
+        choices: [
+          {
+            label: '🌧️ "Wait—is that rain starting?!"',
+            next: 'ch3_rain',
+            love: 20
+          }
+        ]
+      },
+      ch2_selfie: {
+        chapter: 'CHAPTER 2 / 3',
+        sceneLabel: 'Cheese! Peace Sign!',
+        sceneIcon: '✨',
+        bgGradient: 'from-[#ffc8dd] via-[#ffafcc] to-[#fff8f3]',
+        expr: EXPRESSIONS.RELIEVED,
+        moodTag: 'Mood: Laughing 😄',
+        reactionBadge: '📸 10/10 COUPLE PHOTO',
+        text: '"Haha look at our faces! Saving that as my lockscreen immediately. No one else makes me laugh this effortlessly, Farah."',
+        choices: [
+          {
+            label: '🌧️ "Uh oh, raindrops! Let\'s take cover!"',
+            next: 'ch3_rain',
+            love: 20
+          }
+        ]
+      },
+
+      // CHAPTER 3: Cozy Rainy Night Promise
+      ch3_rain: {
+        chapter: 'CHAPTER 3 / 3',
+        sceneLabel: 'Cozy Rainy Night Shelter',
+        sceneIcon: '☔',
+        bgGradient: 'from-[#a2d2ff] via-[#bde0fe] to-[#fff8f3]',
+        expr: EXPRESSIONS.POUTY,
+        moodTag: 'Mood: Soft & Sentimental 🥺',
+        reactionBadge: '☔ COZY RAINY NIGHT PROMISE',
+        text: '"We made it under shelter just in time! Rainy nights always remind me how much I miss you whenever we\'re apart. Promise me one thing?"',
+        choices: [
+          {
+            label: '💖 "Anything! What is it, Fahmi?"',
+            next: 'ch3_finale',
+            love: 25
+          },
+          {
+            label: '🤗 "I promise—tell me!"',
+            next: 'ch3_finale',
+            love: 25
+          }
+        ]
+      },
+      ch3_finale: {
+        chapter: 'CHAPTER COMPLETE ❤️',
+        sceneLabel: 'Forever Pocket Promise',
+        sceneIcon: '💌',
+        bgGradient: 'from-[#ff8fab] via-[#ffb3c6] to-[#fff8f3]',
+        expr: EXPRESSIONS.BLUSH,
+        moodTag: 'Mood: In Love 🥰',
+        reactionBadge: '👑 UNLOCKED: FOREVER YOURS',
+        text: '"Whenever you miss me, feel tired, or just need a smile—open Pocket Fahmi or text me right away. I\'m always one message away, Farah. I love you!"',
+        choices: [
+          {
+            label: '🔄 Replay Date Chapters from Start',
+            next: 'ch1_start',
+            love: 10
+          },
+          {
+            label: '💬 Text Fahmi in Pocket Chat Now!',
+            action: 'goto_chat',
+            love: 10
+          }
+        ]
+      }
+    };
+
+    function initDateMode() {
+      renderDateNode('ch1_start');
+    }
+
+    function renderDateNode(nodeKey) {
+      const node = DATE_STORY[nodeKey];
+      if (!node) return;
+
+      dateExpression = node.expr;
+      document.getElementById('chapterBadge').textContent = node.chapter;
+      document.getElementById('dateSceneLabel').textContent = node.sceneLabel;
+      document.getElementById('dateSceneIcon').textContent = node.sceneIcon;
+      document.getElementById('dateMoodTag').textContent = node.moodTag;
+      document.getElementById('dateReactionTag').textContent = node.reactionBadge;
+      document.getElementById('dateDialogueText').textContent = node.text;
+
+      const stage = document.getElementById('dateStage');
+      stage.className = `my-1.5 pixel-box p-2.5 flex flex-col items-center justify-center relative overflow-hidden bg-gradient-to-b ${node.bgGradient}`;
+
+      drawFahmiPortrait(document.getElementById('dateSpriteCanvas'), dateExpression, animFrame);
+
+      const choicesBox = document.getElementById('dateChoicesContainer');
+      choicesBox.innerHTML = '';
+
+      node.choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full pixel-btn-cream p-2.5 text-left retro-text text-lg font-bold flex items-center justify-between min-h-[44px]';
+        btn.innerHTML = `<span>${choice.label}</span><span class="text-sm text-[#d90429] ml-2">+${choice.love}💕</span>`;
+        btn.onclick = () => {
+          sfx.heart();
+          addLove(choice.love);
+          spawnFloatingHearts(3);
+          if (choice.action === 'goto_chat') {
+            startMode('chat');
+          } else {
+            renderDateNode(choice.next);
+          }
+        };
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    /* ==========================================================================
+       5. MODE 2: RED CAFE RACER RIDE (Vertical Arcade + Live Near-Miss Face!)
+       ========================================================================== */
+    let bikeAnimId = null;
+    let bikeBestScore = 0;
+
+    const bikeState = {
+      running: false,
+      score: 0,
+      lives: 3,
+      speed: 4.2,
+      playerX: 0.5,
+      targetX: 0.5,
+      roadOffset: 0,
+      obstacles: [],
+      collectibles: [],
+      spawnTimer: 0,
+      collectTimer: 0,
+      expression: EXPRESSIONS.HAPPY,
+      exprLockTimer: 0,
+      invulnTimer: 0
+    };
+
+    function initBikeMode() {
+      bikeState.running = false;
+      bikeState.expression = EXPRESSIONS.HAPPY;
+      document.getElementById('bikeOverlay').classList.remove('hidden');
+      document.getElementById('bikeOverlayTitle').textContent = 'RED CAFE RACER 🏍️';
+      document.getElementById('bikeOverlayDesc').textContent =
+        'Steer our red cafe racer together! Dodge cones, potholes, cats & cars—grab hearts & pudding!';
+      document.getElementById('bikeBest').textContent = bikeBestScore;
+      drawFahmiPortrait(document.getElementById('bikeFaceCanvas'), EXPRESSIONS.HAPPY, 0);
+      setTimeout(() => {
+        resizeBikeCanvas();
+        renderBikeStaticPreview();
+      }, 30);
+    }
+
+    function resizeBikeCanvas() {
+      const wrapper = document.getElementById('bikeCanvasWrapper');
+      const canvas = document.getElementById('bikeGameCanvas');
+      if (!wrapper || !canvas) return;
+      canvas.width = wrapper.clientWidth || 360;
+      canvas.height = wrapper.clientHeight || 420;
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentMode === 'bike') {
+        resizeBikeCanvas();
+        if (!bikeState.running) renderBikeStaticPreview();
+      }
+    });
+
+    function setBikeExpression(expr, title, sub, durationFrames = 55) {
+      bikeState.expression = expr;
+      bikeState.exprLockTimer = durationFrames;
+      document.getElementById('bikeReactionTitle').textContent = title;
+      document.getElementById('bikeReactionSub').textContent = sub;
+
+      const frameEl = document.getElementById('bikePortraitFrame');
+      if (expr === EXPRESSIONS.SHOCKED) {
+        frameEl.classList.add('shake-panic');
+        frameEl.style.borderColor = '#ff4d6d';
+      } else {
+        frameEl.classList.remove('shake-panic');
+        frameEl.style.borderColor = '#ffb703';
+      }
+      drawFahmiPortrait(document.getElementById('bikeFaceCanvas'), expr, animFrame);
+    }
+
+    function launchBikeGame() {
+      sfx.heart();
+      resizeBikeCanvas();
+      bikeState.running = true;
+      bikeState.score = 0;
+      bikeState.lives = 3;
+      bikeState.speed = 4.3;
+      bikeState.playerX = 0.5;
+      bikeState.targetX = 0.5;
+      bikeState.obstacles = [];
+      bikeState.collectibles = [];
+      bikeState.spawnTimer = 0;
+      bikeState.collectTimer = 25;
+      bikeState.invulnTimer = 0;
+
+      document.getElementById('bikeScore').textContent = '0';
+      document.getElementById('bikeLives').textContent = '❤️❤️❤️';
+      document.getElementById('bikeOverlay').classList.add('hidden');
+      document.getElementById('bikeComicAlert').classList.add('hidden');
+
+      setBikeExpression(EXPRESSIONS.HAPPY, 'CRUISING 😎', '"Hold tight sayang!"', 30);
+
+      stopBikeLoop();
+      bikeLoop();
+    }
+
+    function stopBikeLoop() {
+      if (bikeAnimId) {
+        cancelAnimationFrame(bikeAnimId);
+        bikeAnimId = null;
+      }
+    }
+
+    // Keyboard & Touch Steering Controls
+    const keysDown = { left: false, right: false };
+
+    window.addEventListener('keydown', (e) => {
+      if (currentMode !== 'bike') return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysDown.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysDown.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysDown.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysDown.right = false;
+    });
+
+    const leftBtn = document.getElementById('steerLeftBtn');
+    const rightBtn = document.getElementById('steerRightBtn');
+
+    ['touchstart', 'mousedown'].forEach(evt => {
+      leftBtn.addEventListener(evt, (e) => { e.preventDefault(); keysDown.left = true; });
+      rightBtn.addEventListener(evt, (e) => { e.preventDefault(); keysDown.right = true; });
+    });
+    ['touchend', 'mouseup', 'mouseleave'].forEach(evt => {
+      leftBtn.addEventListener(evt, () => { keysDown.left = false; });
+      rightBtn.addEventListener(evt, () => { keysDown.right = false; });
+    });
+
+    // Direct Touch / Drag Steering on Game Canvas
+    const bikeCanvasEl = document.getElementById('bikeGameCanvas');
+    let isDraggingBike = false;
+
+    function updateDragTarget(clientX) {
+      const rect = bikeCanvasEl.getBoundingClientRect();
+      const relX = (clientX - rect.left) / rect.width;
+      bikeState.targetX = Math.max(0.18, Math.min(0.82, relX));
+    }
+
+    bikeCanvasEl.addEventListener('touchstart', (e) => {
+      if (!bikeState.running) return;
+      isDraggingBike = true;
+      updateDragTarget(e.touches[0].clientX);
+    }, { passive: true });
+
+    bikeCanvasEl.addEventListener('touchmove', (e) => {
+      if (!bikeState.running || !isDraggingBike) return;
+      updateDragTarget(e.touches[0].clientX);
+    }, { passive: true });
+
+    bikeCanvasEl.addEventListener('touchend', () => { isDraggingBike = false; });
+
+    bikeCanvasEl.addEventListener('mousedown', (e) => {
+      if (!bikeState.running) return;
+      isDraggingBike = true;
+      updateDragTarget(e.clientX);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!bikeState.running || !isDraggingBike) return;
+      updateDragTarget(e.clientX);
+    });
+    window.addEventListener('mouseup', () => { isDraggingBike = false; });
+
+    function showComicBanner(text, bg = '#ffb703') {
+      const el = document.getElementById('bikeComicAlert');
+      el.textContent = text;
+      el.style.background = bg;
+      el.classList.remove('hidden');
+      clearTimeout(el._hideTimeout);
+      el._hideTimeout = setTimeout(() => el.classList.add('hidden'), 1100);
+    }
+
+    function bikeLoop() {
+      if (!bikeState.running) return;
+
+      const canvas = document.getElementById('bikeGameCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const moveStep = 0.018;
+      if (keysDown.left) bikeState.targetX = Math.max(0.18, bikeState.targetX - moveStep);
+      if (keysDown.right) bikeState.targetX = Math.min(0.82, bikeState.targetX + moveStep);
+      bikeState.playerX += (bikeState.targetX - bikeState.playerX) * 0.24;
+
+      bikeState.speed = Math.min(8.0, 4.3 + bikeState.score * 0.0025);
+      bikeState.roadOffset = (bikeState.roadOffset + bikeState.speed) % 48;
+
+      if (bikeState.invulnTimer > 0) bikeState.invulnTimer--;
+      if (bikeState.exprLockTimer > 0) {
+        bikeState.exprLockTimer--;
+        if (bikeState.exprLockTimer === 0) {
+          setBikeExpression(EXPRESSIONS.HAPPY, 'CRUISING 😎', '"Nice riding, Farah!"', 1);
+        }
+      }
+
+      // Spawn Road Obstacles
+      bikeState.spawnTimer--;
+      if (bikeState.spawnTimer <= 0) {
+        const types = [
+          { kind: 'cone', icon: '🚧', w: 28, h: 26 },
+          { kind: 'cat', icon: '🐈', w: 30, h: 26 },
+          { kind: 'pothole', icon: '🕳️', w: 32, h: 22 },
+          { kind: 'car', icon: '🚙', w: 40, h: 48 }
+        ];
+        const chosen = types[Math.floor(Math.random() * types.length)];
+        const laneX = 0.21 + Math.random() * 0.58;
+        bikeState.obstacles.push({
+          ...chosen,
+          x: laneX,
+          y: -45,
+          nearMissed: false,
+          warned: false
+        });
+        bikeState.spawnTimer = Math.max(34, Math.floor(68 - bikeState.score * 0.03));
+      }
+
+      // Spawn Hearts & Pudding Collectibles
+      bikeState.collectTimer--;
+      if (bikeState.collectTimer <= 0) {
+        const isPudding = Math.random() > 0.65;
+        bikeState.collectibles.push({
+          x: 0.21 + Math.random() * 0.58,
+          y: -30,
+          icon: isPudding ? '🍮' : '💖',
+          points: isPudding ? 30 : 15
+        });
+        bikeState.collectTimer = 48;
+      }
+
+      drawBikeEnvironment(ctx, W, H, bikeState.roadOffset);
+
+      const bikePixelX = bikeState.playerX * W;
+      const bikePixelY = H - 78;
+
+      // Update & Draw Collectibles
+      for (let i = bikeState.collectibles.length - 1; i >= 0; i--) {
+        const c = bikeState.collectibles[i];
+        c.y += bikeState.speed * 0.92;
+        const cx = c.x * W;
+
+        ctx.font = '24px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(c.icon, cx, c.y);
+
+        if (Math.abs(cx - bikePixelX) < 34 && Math.abs(c.y - bikePixelY) < 36) {
+          sfx.heart();
+          bikeState.score += c.points;
+          addLove(2);
+          document.getElementById('bikeScore').textContent = bikeState.score;
+          setBikeExpression(EXPRESSIONS.BLUSH, 'YAY! +' + c.points + ' 💕', '"Sweet catch sayang!"', 45);
+          bikeState.collectibles.splice(i, 1);
+          continue;
+        }
+        if (c.y > H + 40) bikeState.collectibles.splice(i, 1);
+      }
+
+      // Update & Draw Obstacles + Proximity Danger & Near-Miss Detection
+      let dangerNearby = false;
+
+      for (let i = bikeState.obstacles.length - 1; i >= 0; i--) {
+        const obs = bikeState.obstacles[i];
+        obs.y += (obs.kind === 'car') ? bikeState.speed * 0.72 : bikeState.speed;
+        const ox = obs.x * W;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(ox, obs.y + 10, obs.w * 0.45, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = obs.kind === 'car' ? '32px serif' : '25px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(obs.icon, ox, obs.y);
+
+        const dx = Math.abs(ox - bikePixelX);
+        const dy = Math.abs(obs.y - bikePixelY);
+
+        // A. Direct Collision
+        if (bikeState.invulnTimer === 0 && dx < (obs.w * 0.44 + 13) && dy < (obs.h * 0.44 + 20)) {
+          sfx.crash();
+          bikeState.lives--;
+          bikeState.invulnTimer = 65;
+          document.getElementById('bikeLives').textContent = '❤️'.repeat(Math.max(0, bikeState.lives));
+          setBikeExpression(EXPRESSIONS.SHOCKED, 'OUCH!! 😵', '"Whoa! Watch out!"', 65);
+          showComicBanner('💥 BONK! CAREFUL SAYANG!', '#ff4d6d');
+          bikeState.obstacles.splice(i, 1);
+
+          if (bikeState.lives <= 0) {
+            endBikeGame();
+            return;
+          }
+          continue;
+        }
+
+        // B. Danger Proximity Zone -> Panicked/Shocked Face with Sweat Drops!
+        if (obs.y < bikePixelY && (bikePixelY - obs.y) < 120 && dx < 60) {
+          dangerNearby = true;
+          if (!obs.warned) {
+            obs.warned = true;
+            sfx.panic();
+            setBikeExpression(EXPRESSIONS.SHOCKED, 'DANGER CLOSE!! 😱', '"WHOA! SWERVE FARAH!"', 45);
+            showComicBanner('⚠️ TOO CLOSE!! SWERVE!', '#ffb703');
+          }
+        }
+
+        // C. Near-Miss Bonus -> Relieved Laugh + +50 Bonus Points!
+        if (!obs.nearMissed && obs.y > bikePixelY + 24 && dx < 62) {
+          obs.nearMissed = true;
+          sfx.nearMiss();
+          bikeState.score += 50;
+          addLove(5);
+          document.getElementById('bikeScore').textContent = bikeState.score;
+          setBikeExpression(EXPRESSIONS.RELIEVED, 'NEAR MISS! +50 😅', '"Phew! Amazing reflexes!"', 55);
+          showComicBanner('✨ NEAR MISS! +50 💕', '#80ed99');
+        }
+
+        if (obs.y > H + 60) {
+          bikeState.obstacles.splice(i, 1);
+        }
+      }
+
+      const tilt = (bikeState.targetX - bikeState.playerX) * 2.2;
+      const blinkHide = (bikeState.invulnTimer > 0 && Math.floor(bikeState.invulnTimer / 5) % 2 === 0);
+      if (!blinkHide) {
+        drawRedCafeRacerDuo(ctx, bikePixelX, bikePixelY, tilt, dangerNearby);
+      }
+
+      if (Math.random() < 0.25) {
+        bikeState.score += 1;
+        document.getElementById('bikeScore').textContent = bikeState.score;
+      }
+
+      bikeAnimId = requestAnimationFrame(bikeLoop);
+    }
+
+    function drawBikeEnvironment(ctx, W, H, offset) {
+      ctx.fillStyle = '#95d5b2';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#74c69d';
+      for (let y = offset - 48; y < H; y += 48) {
+        ctx.fillRect(8, y, 10, 10);
+        ctx.fillRect(W - 18, y + 24, 10, 10);
+      }
+
+      const roadLeft = W * 0.11;
+      const roadWidth = W * 0.78;
+      ctx.fillStyle = '#3d3a4b';
+      ctx.fillRect(roadLeft, 0, roadWidth, H);
+
+      for (let y = offset - 48; y < H; y += 24) {
+        const isRed = Math.floor((y - offset) / 24) % 2 === 0;
+        ctx.fillStyle = isRed ? '#ef476f' : '#ffffff';
+        ctx.fillRect(roadLeft - 5, y, 5, 24);
+        ctx.fillRect(roadLeft + roadWidth, y, 5, 24);
+      }
+
+      ctx.fillStyle = '#ffd166';
+      for (let y = offset - 48; y < H; y += 48) {
+        ctx.fillRect(W * 0.37 - 2, y, 4, 24);
+        ctx.fillRect(W * 0.63 - 2, y, 4, 24);
+      }
+    }
+
+    function drawRedCafeRacerDuo(ctx, x, y, tilt, dangerNearby) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt * 0.35);
+
+      const p = 3;
+      const r = (rx, ry, rw, rh, col) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(rx * p, ry * p, rw * p, rh * p);
+      };
+
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12 * p, 9 * p, 4 * p, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rear Tire
+      r(-2, 4, 4, 9, '#1b1b22');
+      r(-1, 5, 2, 7, '#343a40');
+
+      // Chrome Exhaust Pipes
+      r(-4, 4, 1, 7, '#adb5bd');
+      r(3, 4, 1, 7, '#adb5bd');
+
+      // Glossy Red Cafe Racer Body & Cowl
+      r(-4, -6, 8, 9, '#d90429');
+      r(-3, -5, 6, 6, '#ef233c');
+      r(-2, -10, 4, 4, '#d90429');
+      r(-1, -11, 2, 1, '#fff3b0');
+
+      // Cafe Racer Handlebars
+      r(-7, -7, 14, 2, '#ced4da');
+      r(-8, -7, 2, 2, '#212529');
+      r(6, -7, 2, 2, '#212529');
+
+      // Brown Leather Seat
+      r(-3, 0, 6, 5, '#7f4f24');
+
+      // Front Rider: Fahmi in Striped Polo & Vintage Red Helmet
+      r(-4, -5, 8, 5, '#1f2029');
+      r(-4, -4, 8, 1, '#ffffff');
+      r(-3, -9, 6, 5, '#ef233c');
+      r(-2, -8, 4, 1, '#ffffff');
+
+      // Passenger: Farah hugging closely with flowing scarf
+      r(-3, -1, 6, 5, '#ff8fab');
+      r(-3, -4, 6, 4, '#ffb3c6');
+      r(-2, -1, 4, 3, '#3d2331');
+      const flutter = Math.sin(Date.now() / 80) * 1.5;
+      r(3 + flutter * 0.3, -1, 3, 4, '#fff0f5');
+
+      // Panic Exclamation Mark when danger is close
+      if (dangerNearby) {
+        r(-1, -16, 2, 4, '#ffb703');
+        r(-1, -11, 2, 1, '#ffb703');
+      }
+
+      ctx.restore();
+    }
+
+    function renderBikeStaticPreview() {
+      const canvas = document.getElementById('bikeGameCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      drawBikeEnvironment(ctx, canvas.width, canvas.height, 0);
+      drawRedCafeRacerDuo(ctx, canvas.width * 0.5, canvas.height - 85, 0, false);
+    }
+
+    function endBikeGame() {
+      bikeState.running = false;
+      stopBikeLoop();
+      if (bikeState.score > bikeBestScore) {
+        bikeBestScore = bikeState.score;
+        document.getElementById('bikeBest').textContent = bikeBestScore;
+      }
+      setBikeExpression(EXPRESSIONS.POUTY, 'ALL GOOD? 🥺', '"Glad you\'re safe sayang!"', 999);
+      document.getElementById('bikeOverlayTitle').textContent = `RIDE FINISHED! (${bikeState.score} PTS)`;
+      document.getElementById('bikeOverlayDesc').textContent =
+        `"Good thing you're okay Farah! Want to hop back on the red cafe racer for another round?"`;
+      document.getElementById('bikeOverlay').classList.remove('hidden');
+    }
+
+    /* ==========================================================================
+       6. MODE 3: POCKET CHAT (Interactive Messenger with Live Face Pop-Ups!)
+       ========================================================================== */
+    let chatInitialized = false;
+
+    const CHAT_RULES = [
+      {
+        keywords: ['miss', 'rindu', 'lonely', 'alone', 'see you'],
+        expr: EXPRESSIONS.POUTY,
+        badge: 'MISSING YOU 🥺',
+        action: '*Fahmi pouts softly & holds his phone closer*',
+        replies: [
+          "Aww sayang, I miss you even more right now 🥺 Wish I could teleport straight to you and give you the biggest hug!",
+          "Whenever you miss me, remember I'm probably thinking about you at the exact same second 💕 Let's plan our next hangout soon okay?"
+        ]
+      },
+      {
+        keywords: ['tired', 'sleepy', 'stress', 'penat', 'exhausted', 'work', 'study', 'sad'],
+        expr: EXPRESSIONS.BLUSH,
+        badge: 'CARING MODE 🥰',
+        action: '*Fahmi smiles gently with warm eyes*',
+        replies: [
+          "You worked so hard today, Farah. Go rest your eyes a little, drink water, and let me take care of you next time we meet ❤️",
+          "Hey, take a deep breath for me okay? I'm super proud of you always. Sending virtual head pats and forehead kisses!"
+        ]
+      },
+      {
+        keywords: ['hungry', 'food', 'dessert', 'pudding', 'creme', 'brulee', 'sweet', 'eat', 'craving', 'coffee', 'lapar'],
+        expr: EXPRESSIONS.WINK,
+        badge: 'DESSERT RUN 😉',
+        action: '*Fahmi winks playfully*',
+        replies: [
+          "Say less!! Caramel pudding, crème brûlée, or iced coffee—name it and I'm taking you there on our next date 😉🍮",
+          "Haha my cute foodie! Hold that craving, next time we go out we're getting your favorite sweet treat first!"
+        ]
+      },
+      {
+        keywords: ['bike', 'ride', 'motor', 'cafe racer', 'drive', 'vroom'],
+        expr: EXPRESSIONS.RELIEVED,
+        badge: 'EXCITED RIDER 😄',
+        action: '*Fahmi grins brightly grabbing two helmets*',
+        replies: [
+          "Helmet's ready for you sayang! Red cafe racer + sunset breeze + Farah holding on behind me = unbeatable combo 🏍️💨",
+          "Anytime you say the word! Just promise not to scream too loud when we take corners haha 😄"
+        ]
+      },
+      {
+        keywords: ['love', 'cute', 'handsome', 'hot', 'sweet', 'sayang', 'hehe'],
+        expr: EXPRESSIONS.BLUSH,
+        badge: 'SUPER BLUSHING 💓',
+        action: '*Fahmi covers his face smiling shyly*',
+        replies: [
+          "Stoppp you're making me blush through the screen Farah!! 😳💕 You're easily the cutest girl in the world.",
+          "I love you so much more, sayang ❤️ Thanks for always making my day brighter!"
+        ]
+      }
+    ];
+
+    const FALLBACK_REPLIES = [
+      {
+        expr: EXPRESSIONS.HAPPY,
+        badge: 'HAPPY GRIN 😊',
+        action: '*Fahmi smiles brightly reading your text*',
+        text: "Hehe reading texts from you literally boosts my mood 1000%! Tell me more about your day, Farah 💕"
+      },
+      {
+        expr: EXPRESSIONS.WINK,
+        badge: 'CHARMING WINK 😉',
+        action: '*Fahmi gives you a playful wink*',
+        text: "You always know how to keep me smiling, sayang 😉 Can't wait until we hang out again!"
+      },
+      {
+        expr: EXPRESSIONS.BLUSH,
+        badge: 'LOVESTRUCK 🥰',
+        action: '*Little hearts float around Fahmi*',
+        text: "Just seeing your name pop up on my screen makes me happy 🥰 What else are you up to right now?"
+      }
+    ];
+
+    function initChatMode() {
+      if (!chatInitialized) {
+        chatInitialized = true;
+        appendChatMessage(
+          'fahmi',
+          "Hey Farah! 💕 Whenever you miss me, text me anything here or tap a quick prompt below!",
+          EXPRESSIONS.HAPPY,
+          'ONLINE 😊',
+          '*Fahmi waves happily at you*'
+        );
+      }
+    }
+
+    function appendChatMessage(sender, text, expr = null, badge = '', actionText = '') {
+      const feed = document.getElementById('chatMessages');
+      const row = document.createElement('div');
+      row.className = sender === 'farah'
+        ? 'flex justify-end pop-in'
+        : 'flex items-end gap-2 pop-in';
+
+      if (sender === 'farah') {
+        row.innerHTML = `
+          <div class="bg-[#ff8fab] text-white border-2 border-[#3d2331] rounded-2xl rounded-br-none px-3 py-1.5 max-w-[78%] shadow-sm">
+            <p class="retro-text text-lg leading-tight">${escapeHtml(text)}</p>
+          </div>
+        `;
+      } else {
+        const avatarId = 'msgAvatar_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        row.innerHTML = `
+          <div class="w-9 h-9 rounded-full bg-white border-2 border-[#3d2331] overflow-hidden flex-shrink-0">
+            <canvas id="${avatarId}" width="128" height="128" class="w-full h-full"></canvas>
+          </div>
+          <div class="bg-white text-[#3d2331] border-2 border-[#3d2331] rounded-2xl rounded-bl-none px-3 py-1.5 max-w-[78%] shadow-sm">
+            <p class="retro-text text-lg leading-tight">${escapeHtml(text)}</p>
+          </div>
+        `;
+        setTimeout(() => {
+          drawFahmiPortrait(document.getElementById(avatarId), expr || EXPRESSIONS.HAPPY, 0);
+        }, 10);
+
+        if (expr) {
+          triggerChatFacePopup(expr, badge, actionText);
+        }
+      }
+
+      feed.appendChild(row);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function triggerChatFacePopup(expr, badge, actionText) {
+      chatExpression = expr;
+      const popup = document.getElementById('chatFacePopup');
+      document.getElementById('chatPopupMoodBadge').textContent = badge;
+      document.getElementById('chatPopupActionText').textContent = actionText;
+
+      popup.classList.remove('hidden');
+      popup.classList.remove('pop-in');
+      void popup.offsetWidth;
+      popup.classList.add('pop-in');
+
+      drawFahmiPortrait(document.getElementById('chatHeaderCanvas'), chatExpression, animFrame);
+      drawFahmiPortrait(document.getElementById('chatPopupCanvas'), chatExpression, animFrame);
+    }
+
+    function hideChatPopup() {
+      document.getElementById('chatFacePopup').classList.add('hidden');
+    }
+
+    function sendQuickChat(text) {
+      processFarahMessage(text);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      processFarahMessage(text);
+    }
+
+    function sendStickerHeart() {
+      processFarahMessage('Sending you a million hearts! 💖💖💖');
+    }
+
+    function processFarahMessage(userText) {
+      sfx.click();
+      appendChatMessage('farah', userText);
+      addLove(5);
+
+      const statusEl = document.getElementById('chatTypingStatus');
+      statusEl.textContent = 'Fahmi is typing... 💭';
+
+      setTimeout(() => {
+        sfx.heart();
+        spawnFloatingHearts(3);
+        statusEl.textContent = 'Online • Always here for Farah';
+
+        const lower = userText.toLowerCase();
+        let matched = null;
+
+        for (const rule of CHAT_RULES) {
+          if (rule.keywords.some(kw => lower.includes(kw))) {
+            matched = rule;
+            break;
+          }
+        }
+
+        if (matched) {
+          const replyText = matched.replies[Math.floor(Math.random() * matched.replies.length)];
+          appendChatMessage('fahmi', replyText, matched.expr, matched.badge, matched.action);
+        } else {
+          const fb = FALLBACK_REPLIES[Math.floor(Math.random() * FALLBACK_REPLIES.length)];
+          appendChatMessage('fahmi', fb.text, fb.expr, fb.badge, fb.action);
+        }
+      }, 600);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      drawFahmiPortrait(document.getElementById('menuSpriteCanvas'), EXPRESSIONS.HAPPY, 0);
+    });
+  </script>
+</body>
+</html>
